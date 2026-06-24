@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: evaluation_postgres
+    environment:
+      POSTGRES_USER: evaluator
+      POSTGRES_PASSWORD: securepassword123
+      POSTGRES_DB: evaluation_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evaluator -d evaluation_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: evaluation_app
+    environment:
+      - DATABASE_URL=postgresql://evaluator:securepassword123@postgres_db:5432/evaluation_db?schema=public
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

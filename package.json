@@ -1,0 +1,20 @@
+{
+  "name": "assessment-prisma-docker",
+  "version": "1.0.0",
+  "description": "Evaluation task with Prisma, PostgreSQL, Node.js and Docker Compose",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.10.2"
+  },
+  "devDependencies": {
+    "prisma": "^5.10.2",
+    "typescript": "^5.3.3",
+    "@types/node": "^20.11.24"
+  }
+}

@@ -1,0 +1,50 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+enum GameStatus {
+  WAITING
+  ACTIVE
+  FINISHED
+}
+
+enum ParticipantRole {
+  PLAYER
+  SPECTATOR
+  ADMIN
+}
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  name             String
+  createdAt        DateTime          @default(now())
+  gameParticipants GameParticipant[]
+}
+
+model Game {
+  id           String            @id @default(uuid())
+  title        String
+  status       GameStatus        @default(WAITING)
+  createdAt    DateTime          @default(now())
+  participants GameParticipant[]
+}
+
+model GameParticipant {
+  id        String          @id @default(uuid())
+  userId    String
+  gameId    String
+  role      ParticipantRole @default(PLAYER)
+  joinedAt  DateTime        @default(now())
+
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game      Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+}
